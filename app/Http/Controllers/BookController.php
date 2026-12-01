@@ -38,7 +38,7 @@ class BookController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, /*string $id*/ Book $books)
+    public function update(Request $request, /*string $id*/ Books $book)
     {
         $book->update($request->validate([
             'title' => 'sometimes|string|max:255',
@@ -46,7 +46,7 @@ class BookController extends Controller
             'released_at' => 'sometimes',
         ]));
 
-        return $post;
+        return $book;
     }
 
     /**
