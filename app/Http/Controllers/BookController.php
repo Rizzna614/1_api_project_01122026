@@ -20,11 +20,19 @@ class BookController extends Controller
      */
     public function store(Request $request)
     {
-        $book = Books::create($request->validate([
+        $validated = $request->validate([
             'title' => 'required|string|max:255',
             'author' => 'required|string|max:255',
             'released_at' => 'required',
-        ]));
+        ]);
+
+        $book = Books::create($validated);
+
+        return response()->json([
+            'title' => $book->title,
+            'author' => $book->author,
+            'released_at' => $book->released_at,
+        ]);
     }
 
     /**
