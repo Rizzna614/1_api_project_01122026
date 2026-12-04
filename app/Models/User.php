@@ -30,4 +30,13 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+     public function books () {
+        return $this->hasMany(Books::class);
+    }
+
+    public function comments() 
+    { 
+        return $this->hasMany(Comments::class); 
+    }
 }

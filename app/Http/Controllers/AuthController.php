@@ -24,7 +24,7 @@ class AuthController extends Controller
 
         return [
             'user' => $user,
-            'token' => $token->plainTextToken //2. user token "token": "2|DL4u4r8gEsPANgsVJC4gYxYzTD4asf7V8tOjJWjcdffe3860"
+            'token' => $token->plainTextToken
         ];
     }
 

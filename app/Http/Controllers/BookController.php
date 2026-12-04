@@ -5,19 +5,26 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Books;
 
-class BookController extends Controller
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
+
+use App\Policies\BookPolicy;
+
+use Illuminate\Support\Facades\Gate;
+
+class BookController extends Controller implements HasMiddleware
 {
-    /**
-     * Display a listing of the resource.
-     */
+    public static function middleware() {
+        return [
+            new Middleware('auth:sanctum', except:['index', 'show'])
+        ];
+    }
+
     public function index()
     {
         return Books::latest()->get();
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -26,7 +33,7 @@ class BookController extends Controller
             'released_at' => 'required',
         ]);
 
-        $book = Books::create($validated);
+        $book = $request->user()->books()->create($validated);
 
         return response()->json([
             'title' => $book->title,
@@ -35,19 +42,15 @@ class BookController extends Controller
         ]);
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(/*string $id*/ Books $book)
     {
         return $book;
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, /*string $id*/ Books $book)
     {
+        Gate::authorize('modify', $book);
+    
         $book->update($request->validate([
             'title' => 'sometimes|string|max:255',
             'author' => 'sometimes|string|max:255',
@@ -57,11 +60,10 @@ class BookController extends Controller
         return $book;
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(/* string $id */ Books $book)
     {
+         Gate::authorize('modify', $book);
+    
         $book->delete();
 
         return response()->noContent();
